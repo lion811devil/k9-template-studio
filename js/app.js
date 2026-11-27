@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const STUDIO_VERSION = "5.3.0-compact";
-  const FRAME_LIBRARY_VERSION = "5.3.0-compact"; // catalogo vettoriale nativo
+  const STUDIO_VERSION = "5.5.0-realistiche";
+  const FRAME_LIBRARY_VERSION = "5.5.0-realistiche"; // catalogo vettoriale nativo
   const $ = id => document.getElementById(id);
   if ($("studioVersion")) $("studioVersion").textContent = ` · v${STUDIO_VERSION}`;
   const canvas = $("certificateCanvas");
@@ -913,7 +913,7 @@
   // La selezione della cornice non è derivata dal tema, nemmeno in migrazione.
   function filteredFrameEntries(){
     const group=$("frameDiscipline").value, collection=$("frameCollection").value;
-    const items=premiumFrameCatalog.filter(item=>item.group===group && (collection==="photo"?!!item.ultra:collection==="art"?!!item.artistic:!item.artistic&&!item.ultra));
+    const items=premiumFrameCatalog.filter(item=>item.group===group && (collection==="original"?!!item.original:collection==="photo"?!!item.ultra:collection==="art"?!!item.artistic:!item.artistic&&!item.ultra&&!item.original));
     return collection==="classic"?items.slice(0,5):items;
   }
   function populateFrameOptions(current=$("frameStyle").value || "none"){
@@ -928,7 +928,7 @@
   }
   function selectFrameValue(id){
     const item=frameCatalogItem(id);
-    if(item){$("frameDiscipline").value=item.group;const collection=$("frameCollection");collection.value=item.ultra?"photo":item.artistic?"art":"classic";}
+    if(item){$("frameDiscipline").value=item.group;const collection=$("frameCollection");collection.value=item.original?"original":item.ultra?"photo":item.artistic?"art":"classic";}
     populateFrameOptions(id);
   }
   function migrateLayers(form,themeId){
