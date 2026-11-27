@@ -1,39 +1,48 @@
-# K9 Template Studio 4.9.20 — Precision & Performance
+# K9 Template Studio 5.0.0 — Essential
 
-Aggiornamento della versione 4.9.19. Applicazione statica per GitHub Pages, nessun Supabase. Il database IndexedDB, il suo schema, i dati dei progetti e il formato dei backup V2 restano compatibili. Cataloghi grafici e identificativi invariati.
+Aggiornamento della repository 4.9.20. Applicazione statica per GitHub Pages. Nessuna modifica allo schema IndexedDB, ai nomi degli archivi, agli identificativi delle cornici, ai formati dei progetti o dei backup. I progetti che usavano una cornice di catalogo ne mostreranno il nuovo disegno; per mantenere l'aspetto grafico originale conservare la repository precedente e i PDF già esportati.
 
 ## Installazione
-
-1. Prima dell'aggiornamento, dall'app originale esportare il backup completo dei progetti e, se necessario, il progetto corrente separatamente. Conservare la repository originale.
-2. Sostituire **insieme** i sei file di questo pacchetto, rispettando i percorsi:
+1. Dall'app precedente esportare il backup completo dei progetti. Conservare anche una copia della repository originale e gli eventuali font personalizzati.
+2. Estrarre lo ZIP dell'aggiornamento e sostituire insieme i sette file (mantenere i percorsi):
    - `index.html`
    - `css/style.css`
    - `js/app.js`
+   - `js/premium-frames.js`
    - `js/pdf-vector.js`
    - `sw.js`
    - `README.md`
-3. Non eliminare alcun file. Non toccare i nove `frames-*-a4-*.js`, i due cataloghi in `js/`, manifest e icone.
-4. Dopo la pubblicazione, chiudere e riaprire l'app online. Controllare la versione `4.9.20-precision-performance`. Non cancellare i dati del sito, IndexedDB o localStorage.
+3. Non modificare `js/realistic-backgrounds.js`, `manifest.webmanifest`, `icon-192.png` o `icon-512.png`.
+4. Pubblicare, chiudere e riaprire l'app online. Verificare la versione `5.0.0-essential` nel pannello Cornice e stile. Controllare il ripristino di un progetto, le firme, le esportazioni e l'uso offline. Non cancellare IndexedDB, localStorage o i dati del sito.
+5. Solo dopo aver verificato la nuova versione, si possono eliminare i nove file obsoleti elencati sotto. Non sono più richiesti da codice, HTML o service worker. Non eliminare prima della pubblicazione della nuova versione.
 
-## Correzioni
+## File non più necessari
+- `frames-detection-a4-01.js`
+- `frames-detection-a4-02.js`
+- `frames-detection-a4-03.js`
+- `frames-detection-a4-04.js`
+- `frames-hrdd-a4-01.js`
+- `frames-hrdd-a4-02.js`
+- `frames-mantrailing-a4-01.js`
+- `frames-mantrailing-a4-02.js`
+- `frames-mantrailing-a4-03.js`
 
-- Rimozione di un logo bloccato impedita sia nell'interfaccia sia nella funzione JavaScript.
-- Tutti i 13 cursori dispongono di valore numerico, incremento/decremento e ripristino del valore iniziale; i controlli aggiuntivi rispettano i blocchi. Coordinate firme con passo 0,1%. Scala sfondo personale 25–300%, preservata al riavvio.
-- Adattamento dei nomi e titoli lunghi: la dimensione iniziale per l'impaginazione su due righe segue il cursore. Scala firme richiesta ed effettiva distinte; il limite effettivo dipende dai margini e non modifica la preferenza salvata.
-- Annulla/Ripristina: cronologia temporanea della sessione (fino a 15 modifiche, raggruppate dopo 350 ms di inattività, con limite di memoria indicativo di 64 MiB per i Blob storici). Si azzera cambiando progetto o riaprendo un modello. Non sostituisce lo storico persistente dei progetti. Se l'archivio è in recupero protetto non esegue ripristini automatici.
-- Trascinamento dei loghi opzionale, con puntatore o touch; il logo bloccato non può essere spostato. Avvisi per loghi fuori foglio e possibili sovrapposizioni con altri loghi o testi; gli avvisi sui loghi non bloccano l'esportazione.
-- PDF e PNG con scelta 150, 300 o 600 DPI, default storico 600. La scelta si conserva sul dispositivo. Il PDF resta A4 e conserva il testo vettoriale supportato dal motore originale. La risoluzione delle fotografie e cornici originali non aumenta: 600 DPI indica la risoluzione della grafica nel documento.
-- Esportazione multipagina invariata; nuova alternativa ZIP con un PDF per corsista (massimo 30, limite di memoria e dimensione). I codici con iniziali duplicate possono essere corretti manualmente nel gruppo; la correzione è applicata al PDF e al nome del file, senza cambiare il codice del modello. Nomi di file ripetuti resi univoci solo se necessario, senza aggiungere progressivi al codice stampato.
-- Registro: ricerca per nome, codice, corso o data; CSV include DPI e indicazione che il download è stato richiesto. Il browser non certifica il salvataggio effettivo del file.
-- Font firma locale: si può caricare un proprio file TTF/OTF/WOFF/WOFF2 (fino a 1 MB) con licenza d'uso. Se lo spazio lo permette resta disponibile offline sullo stesso dispositivo. In assenza viene mostrato l'avviso di fallback. Il font non è distribuito nel pacchetto e non entra nei backup: per la stessa resa su dispositivi diversi usare lo stesso font locale, oppure firma grafica autorizzata.
-- Ridotte le cache di immagini/miniature, retry delle risorse alla riconnessione, eliminazione di due funzioni non usate e rafforzato il controllo delle versioni del Service Worker. Nessuna modifica al formato dei cataloghi.
+## Cornici
+Tutti i 303 disegni sono sostituiti: Mantrailing 93, Detection 80, HRDD 70, Dogsitter 60. Sono disegni geometrici originali generati da 16 strutture con varianti di palette, spaziatura e piccoli emblemi disciplinari. Non sono fotografie né ingrandimenti delle vecchie immagini. Coordinate espresse in millimetri; centro libero oltre 9 mm da ciascun bordo; tratto tra circa 0,17 e 0,54 mm. La cornice viene disegnata direttamente sulla superficie di esportazione, a 150/300/600 DPI. Il PDF continua a contenere un livello grafico raster alla risoluzione selezionata e il testo vettoriale supportato dal motore precedente. L'esportazione a 600 DPI non migliora la risoluzione delle foto di sfondo o dei file personali. La galleria mostra 12 miniature per pagina, per disciplina e collezione. Orientamento automatico A4 orizzontale o verticale per ogni ID. Restano disponibili opacità, blocco, rimozione, precedente/successiva e cornice personale.
 
-## Collaudo
+Il codice del catalogo passa da circa 5,4 MB a circa 52 KB. I nove blocchi di immagini obsoleti (circa 25 MB) non vengono più scaricati. Le foto e i fondali esistenti non sono rigenerati in questo intervento.
 
-Controlli eseguiti: sintassi JS, riferimenti HTML, motore in Chromium con asset iniettati, 13 controlli di precisione, blocco/rimozione logo, annulla/ripristina di un cursore in sessione, formato A4, codice con tutte le iniziali, PDF a 150 e 600 DPI, ZIP con due PDF individuali e codice duplicato corretto, verifica CRC e testo/MediaBox dei PDF.
+## Interfaccia
+- Modalità Essenziali: disciplina, corso, nominativo, data, formato, codice e modello; collegamenti diretti a cornici, testi/firme, loghi e progetti.
+- Personalizza: pannelli chiusi all'avvio, navigazione diretta che apre il pannello richiesto. Il formato e i campi essenziali rimangono accessibili.
+- PDF, PNG e griglia nell'anteprima fissa. Qualità, annulla/ripristina, trascinamento e precisione numerica dei 13 cursori dentro Strumenti e qualità. Il valore del cursore rimane sempre visibile.
+- Galleria sfondi e cornice personale raccolte in sezioni a scomparsa. Non sono eliminati gli ID dei comandi originari.
+- Corretto il collegamento di download obsoleto durante una nuova preparazione multipagina/ZIP; PNG incluso nei blocchi durante operazioni concorrenti.
+- Archivio, backup, modelli, loghi, firme, codici automatici, esportazioni e controlli originari conservati. Non è una riscrittura dello storage.
 
-Limite: in questo ambiente la navigazione normale e lo storage di Chromium sono bloccati. L'undo è stato verificato in un ambiente di test in memoria, non con persistenza reale. Dopo pubblicazione verificare sul dispositivo il salvataggio/ripristino dei progetti e backup, la cache offline, l'installazione PWA e il font locale.
-
-## Cataloghi
-
-Restano disponibili tutte le 303 cornici (260 storiche, 43 A4 Duo) e i fondali esistenti. La sostituzione delle sorgenti grafiche con immagini native ad alta definizione, il completamento delle collezioni e la migrazione delle immagini in file separati non fanno parte di questa patch: richiedono risorse grafiche nuove o una migrazione specifica per evitare regressioni nei progetti.
+## Collaudo effettuato
+- Sintassi JavaScript, riferimenti HTML e conservazione degli ID originali.
+- 303 cornici × 2 orientamenti = 606 renderizzazioni a 2 pixel/mm in Chromium: 606 impronte grafiche distinte, tutte non vuote, nessun pixel della cornice rilevato oltre la fascia esterna di 9 mm (escluso il bordo di antialiasing di 1 px).
+- Apertura della modalità di personalizzazione, galleria, paginazione, scelta, navigazione, blocco cornice, cambio orientamento, sincronizzazione nominativo e codice con tutte le iniziali.
+- PDF 150 DPI verticale A4 con testo estraibile; PDF 600 DPI orizzontale A4 con grafica 7016 × 4961 px; PNG 150 DPI verticale 1240 × 1754 con metadati DPI; PDF multipagina di due corsisti; ZIP con due PDF individuali e controllo CRC riuscito. Nessuna eccezione JavaScript non gestita nei test interattivi.
+- Limiti: ambiente Chromium con navigazione normale, IndexedDB/localStorage e service worker bloccati; test eseguiti con asset iniettati e acquisizione dei Blob in memoria. La persistenza reale, il recupero dei backup, l'aggiornamento PWA, le firme e i loghi personali e il comportamento sul telefono reale non sono stati collaudati end-to-end. Verificare dopo la pubblicazione. Le funzioni di salvataggio/backup non sono state riscritte. Non è possibile garantire assenza assoluta di difetti.
