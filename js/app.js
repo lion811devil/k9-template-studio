@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const STUDIO_VERSION = "5.0.0-essential";
-  const FRAME_LIBRARY_VERSION = "5.0.0-vector"; // catalogo vettoriale nativo
+  const STUDIO_VERSION = "5.3.0-compact";
+  const FRAME_LIBRARY_VERSION = "5.3.0-compact"; // catalogo vettoriale nativo
   const $ = id => document.getElementById(id);
   if ($("studioVersion")) $("studioVersion").textContent = ` · v${STUDIO_VERSION}`;
   const canvas = $("certificateCanvas");
@@ -913,7 +913,8 @@
   // La selezione della cornice non è derivata dal tema, nemmeno in migrazione.
   function filteredFrameEntries(){
     const group=$("frameDiscipline").value, collection=$("frameCollection").value;
-    return premiumFrameCatalog.filter(item=>item.group===group && (collection==="all" || (collection==="duo"?!!item.a4Block:!item.a4Block)));
+    const items=premiumFrameCatalog.filter(item=>item.group===group && (collection==="photo"?!!item.ultra:collection==="art"?!!item.artistic:!item.artistic&&!item.ultra));
+    return collection==="classic"?items.slice(0,5):items;
   }
   function populateFrameOptions(current=$("frameStyle").value || "none"){
     const select=$("frameStyle"), items=filteredFrameEntries();
@@ -927,7 +928,7 @@
   }
   function selectFrameValue(id){
     const item=frameCatalogItem(id);
-    if(item){$("frameDiscipline").value=item.group;const collection=$("frameCollection");if(collection.value!=="all" && (collection.value==="duo")!==!!item.a4Block)collection.value=item.a4Block?"duo":"legacy";}
+    if(item){$("frameDiscipline").value=item.group;const collection=$("frameCollection");collection.value=item.ultra?"photo":item.artistic?"art":"classic";}
     populateFrameOptions(id);
   }
   function migrateLayers(form,themeId){
@@ -1023,24 +1024,23 @@
     const g=layer.getContext('2d');if(!g)return null;
     const w=layer.width,h=layer.height,iw=image.naturalWidth,ih=image.naturalHeight;
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    // Landscape photographs retain their composition. In portrait, landscape
-    // scenes occupy a central, feathered field rather than losing the handler.
-    const wide=iw/ih>=1.1;
-    if(portrait&&wide){const dh=w*ih/iw,dy=(h-dh)/2;g.drawImage(image,0,dy,w,dh);}
-    else if(!portrait&&!wide){const dh=h,dw=h*iw/ih;const x=(w-dw)/2;g.drawImage(image,x,0,dw,dh);}
-    else {const scale=Math.max(w/iw,h/ih),dw=iw*scale,dh=ih*scale;g.drawImage(image,(w-dw)/2,(h-dh)/2,dw,dh);}
-    // Preserve the photograph in the margins and keep the central type area
-    // light. No opaque white fill: a user-supplied background remains independent.
+    // Full-sheet tonal extension + undistorted complete source; no cropped subject.
+    const cover=Math.max(w/iw,h/ih),cw=iw*cover,ch=ih*cover;
+    g.save();g.globalAlpha=.44;g.filter='blur(16px)';g.drawImage(image,(w-cw)/2-2,(h-ch)/2-2,cw+4,ch+4);g.restore();
+    const contain=Math.min(w/iw,h/ih),dw=iw*contain,dh=ih*contain,dx=(w-dw)/2,dy=(h-dh)/2;
+    const subject=document.createElement('canvas');subject.width=w;subject.height=h;const q=subject.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(image,dx,dy,dw,dh);
+    q.globalCompositeOperation='destination-in';
+    if(dx>1){const t=q.createLinearGradient(dx,0,dx+dw,0);for(const [at,v] of [[0,0],[.10,1],[.90,1],[1,0]])t.addColorStop(at,`rgba(0,0,0,${v})`);q.fillStyle=t;q.fillRect(dx,dy,dw,dh);}
+    if(dy>1){const t=q.createLinearGradient(0,dy,0,dy+dh);for(const [at,v] of [[0,0],[.10,1],[.90,1],[1,0]])t.addColorStop(at,`rgba(0,0,0,${v})`);q.fillStyle=t;q.fillRect(dx,dy,dw,dh);}
+    g.drawImage(subject,0,0);subject.width=1;subject.height=1;
+    // Keep the central text area legible while extending the image to every edge.
     g.globalCompositeOperation='destination-in';
     const x=g.createLinearGradient(0,0,w,0);
-    for(const [at,a] of [[0,.82],[.12,.88],[.22,.72],[.34,.34],[.43,.13],[.57,.13],[.66,.34],[.78,.72],[.88,.88],[1,.82]])x.addColorStop(at,`rgba(0,0,0,${a})`);
+    for(const [at,a] of [[0,.86],[.18,.81],[.35,.30],[.45,.13],[.55,.13],[.65,.30],[.82,.81],[1,.86]])x.addColorStop(at,`rgba(0,0,0,${a})`);
     g.fillStyle=x;g.fillRect(0,0,w,h);
     const y=g.createLinearGradient(0,0,0,h);
-    if(portrait&&wide){const dy=(h-w*ih/iw)/2/h,span=1-2*dy;for(const [at,a] of [[0,0],[Math.max(0,dy),0],[dy+span*.14,.95],[dy+span*.50,1],[dy+span*.84,.9],[Math.min(1,1-dy),0],[1,0]])y.addColorStop(at,`rgba(0,0,0,${a})`);}
-    else for(const [at,a] of [[0,.22],[.15,.55],[.32,.96],[.60,1],[.80,.70],[.95,.28],[1,.12]])y.addColorStop(at,`rgba(0,0,0,${a})`);
+    for(const [at,a] of [[0,.58],[.18,.78],[.42,1],[.60,1],[.82,.78],[1,.58]])y.addColorStop(at,`rgba(0,0,0,${a})`);
     g.fillStyle=y;g.fillRect(0,0,w,h);
-    // Portrait-origin scenes on horizontal pages receive soft horizontal edges.
-    if(!portrait&&!wide){const dw=h*iw/ih,lo=(w-dw)/2/w,hi=1-lo;const edge=g.createLinearGradient(0,0,w,0);for(const [at,a] of [[0,0],[lo,0],[lo+(hi-lo)*.15,1],[hi-(hi-lo)*.15,1],[hi,0],[1,0]])edge.addColorStop(at,`rgba(0,0,0,${a})`);g.fillStyle=edge;g.fillRect(0,0,w,h);}
     g.globalCompositeOperation='source-over';
     photoLayers.set(key,layer);
     while(photoLayers.size>5){
@@ -3189,7 +3189,7 @@
     for(const item of items.slice(frameGalleryIndex*size,(frameGalleryIndex+1)*size)){
       const button=document.createElement("button"),c=document.createElement("canvas"),label=document.createElement("span");
       button.type="button";button.className="frame-gallery-item";button.setAttribute("aria-pressed",String($("frameStyle").value===item.id));
-      c.width=portrait?210:297;c.height=portrait?297:210;const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);window.K9PremiumFrames.draw(cx,c.width,c.height,item.id);
+      c.width=portrait?420:594;c.height=portrait?594:420;const cx=c.getContext("2d");const paint=()=>{cx.clearRect(0,0,c.width,c.height);cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);window.K9PremiumFrames.draw(cx,c.width,c.height,item.id);};paint();if(!window.K9PremiumFrames.isReady(item.id))window.K9PremiumFrames.ensure(item.id).then(()=>{if(c.isConnected)paint();}).catch(e=>setStatus(e.message,"warning"));
       label.textContent=item.label;button.append(c,label);button.addEventListener("click",()=>{if(state.frameLocked)return;selectFrameValue(item.id);syncDesignUI();saveSettings();render();$("frameGalleryDialog").close();setStatus(`Cornice «${item.label}» caricata`);});grid.append(button);
     }
     $("frameGalleryPage").textContent=`${$("frameDiscipline").value} · ${items.length} cornici · pagina ${frameGalleryIndex+1}/${pages}`;
@@ -3221,7 +3221,7 @@
     scheduleAutosave();
     setStatus(state.frameLocked ? "Cornice bloccata" : "Cornice sbloccata");
   });
-  for(const id of ["frameDiscipline","frameCollection"]) $(id).addEventListener("change",()=>{if(state.frameLocked)return;populateFrameOptions();updateFrameNavigatorUI();});
+  for(const id of ["frameDiscipline","frameCollection"]) $(id).addEventListener("change",()=>{if(state.frameLocked)return;const items=filteredFrameEntries();const selected=$("frameStyle").value;const keep=items.some(f=>f.id===selected);populateFrameOptions(keep?selected:(items[0]?.id||"none"));syncDesignUI();saveSettings();render();});
   $("prevFrame").addEventListener("click",()=>moveFrameSelection(-1));
   $("nextFrame").addEventListener("click",()=>moveFrameSelection(1));
   for (const id of ["accentColor", "inkColor", "frameStyle", "ornamentStyle", "courseOutcome"]) {

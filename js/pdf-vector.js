@@ -1,4 +1,4 @@
-/* 5.0.0-essential */
+/* 5.3.0-compact */
 /* K9 PDF: generazione PDF A4 verticale e orizzontale, testi vettoriali con font standard
    e grafica JPEG alla risoluzione scelta dall’editor. Nessuna dipendenza esterna e nessun dato inviato online. */
 (() => {
