@@ -1,48 +1,30 @@
-# K9 Template Studio 5.0.0 — Essential
+# K9 Template Studio 5.3.0 — Compact Photo
 
-Aggiornamento della repository 4.9.20. Applicazione statica per GitHub Pages. Nessuna modifica allo schema IndexedDB, ai nomi degli archivi, agli identificativi delle cornici, ai formati dei progetti o dei backup. I progetti che usavano una cornice di catalogo ne mostreranno il nuovo disegno; per mantenere l'aspetto grafico originale conservare la repository precedente e i PDF già esportati.
+Aggiornamento cumulativo dalla 5.0.0 Essential o dalla 5.2.0 Artistic. Non richiede il caricamento di alcuna versione intermedia.
 
 ## Installazione
-1. Dall'app precedente esportare il backup completo dei progetti. Conservare anche una copia della repository originale e gli eventuali font personalizzati.
-2. Estrarre lo ZIP dell'aggiornamento e sostituire insieme i sette file (mantenere i percorsi):
-   - `index.html`
-   - `css/style.css`
-   - `js/app.js`
-   - `js/premium-frames.js`
-   - `js/pdf-vector.js`
-   - `sw.js`
-   - `README.md`
-3. Non modificare `js/realistic-backgrounds.js`, `manifest.webmanifest`, `icon-192.png` o `icon-512.png`.
-4. Pubblicare, chiudere e riaprire l'app online. Verificare la versione `5.0.0-essential` nel pannello Cornice e stile. Controllare il ripristino di un progetto, le firme, le esportazioni e l'uso offline. Non cancellare IndexedDB, localStorage o i dati del sito.
-5. Solo dopo aver verificato la nuova versione, si possono eliminare i nove file obsoleti elencati sotto. Non sono più richiesti da codice, HTML o service worker. Non eliminare prima della pubblicazione della nuova versione.
 
-## File non più necessari
-- `frames-detection-a4-01.js`
-- `frames-detection-a4-02.js`
-- `frames-detection-a4-03.js`
-- `frames-detection-a4-04.js`
-- `frames-hrdd-a4-01.js`
-- `frames-hrdd-a4-02.js`
-- `frames-mantrailing-a4-01.js`
-- `frames-mantrailing-a4-02.js`
-- `frames-mantrailing-a4-03.js`
+1. Esportare il backup dei progetti; conservare una copia della repository e dei PDF originali.
+2. Estrarre lo ZIP e sostituire i sette file mantenendo esattamente i percorsi. Pubblicarli insieme nello stesso commit.
+3. Non eliminare altri file. Mantenere `js/realistic-backgrounds.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`. Le nove librerie obsolete già eliminate dopo 5.0.0 non sono richieste.
+4. Riaprire online e verificare `5.3.0-compact`. Non cancellare i dati del sito, IndexedDB o localStorage per forzare l'aggiornamento.
+5. Controllare progetti, backup, registro, firme, PDF, PNG e utilizzo offline nell'ambiente pubblicato.
 
-## Cornici
-Tutti i 303 disegni sono sostituiti: Mantrailing 93, Detection 80, HRDD 70, Dogsitter 60. Sono disegni geometrici originali generati da 16 strutture con varianti di palette, spaziatura e piccoli emblemi disciplinari. Non sono fotografie né ingrandimenti delle vecchie immagini. Coordinate espresse in millimetri; centro libero oltre 9 mm da ciascun bordo; tratto tra circa 0,17 e 0,54 mm. La cornice viene disegnata direttamente sulla superficie di esportazione, a 150/300/600 DPI. Il PDF continua a contenere un livello grafico raster alla risoluzione selezionata e il testo vettoriale supportato dal motore precedente. L'esportazione a 600 DPI non migliora la risoluzione delle foto di sfondo o dei file personali. La galleria mostra 12 miniature per pagina, per disciplina e collezione. Orientamento automatico A4 orizzontale o verticale per ogni ID. Restano disponibili opacità, blocco, rimozione, precedente/successiva e cornice personale.
+## Collezioni
 
-Il codice del catalogo passa da circa 5,4 MB a circa 52 KB. I nove blocchi di immagini obsoleti (circa 25 MB) non vengono più scaricati. Le foto e i fondali esistenti non sono rigenerati in questo intervento.
+- Cornice e stile → Design e stile → Cornice indipendente → Disciplina → Collezione. La scelta iniziale su nuova sessione senza impostazioni preesistenti è Fotorealistiche.
+- 80 composizioni fotografiche adattive (20 per disciplina); ottenute da 20 atlanti di ritagli, quattro dei quali derivati dai modelli verticali approvati. Gli altri sono ricavati dalle tavole di prova e, per HRDD, dal riferimento utente. Non sono 80 immagini fotografiche generate indipendentemente. Le combinazioni, le dimensioni e i tracciati dei bordi differiscono.
+- Le 80 cornici artistiche 5.2.0 rimangono inalterate.
+- Classiche: soltanto cinque per disciplina visibili nel catalogo principale (20 invece di 303); i 283 ID rimanenti sono mantenuti e ripristinabili tramite i vecchi progetti. La selezione attiva di un modello storico viene conservata anche se non presente nella galleria ridotta. I cataloghi artistico e classico sono identici a quelli di 5.2.0.
+- 180 modelli nella galleria ordinaria; 463 identificativi complessivi disponibili al renderer.
+- Bordo strutturale entro 5 mm dal bordo del foglio. Dettagli fotografici localizzati agli angoli, fino a circa 40 mm in altezza e 32 mm in larghezza, adattati senza deformazioni. Dimensione dei ritagli limitata a 300 ppi effettivi o superiore; il bordo è vettoriale. Non si tratta di immagini A4 native a 300 o 600 ppi. Le immagini sorgenti fotografiche non sono state ingrandite artificialmente.
+- Adattamento automatico nei due orientamenti per le cornici e per i 120 fondali già presenti (stesso codice della versione 5.2.0; risoluzione originale dei fondali invariata).
+- Esportazione 150/300/600 DPI già disponibile. Nessuna modifica allo schema IndexedDB, formato dei backup, firme, loghi e codici documento.
 
-## Interfaccia
-- Modalità Essenziali: disciplina, corso, nominativo, data, formato, codice e modello; collegamenti diretti a cornici, testi/firme, loghi e progetti.
-- Personalizza: pannelli chiusi all'avvio, navigazione diretta che apre il pannello richiesto. Il formato e i campi essenziali rimangono accessibili.
-- PDF, PNG e griglia nell'anteprima fissa. Qualità, annulla/ripristina, trascinamento e precisione numerica dei 13 cursori dentro Strumenti e qualità. Il valore del cursore rimane sempre visibile.
-- Galleria sfondi e cornice personale raccolte in sezioni a scomparsa. Non sono eliminati gli ID dei comandi originari.
-- Corretto il collegamento di download obsoleto durante una nuova preparazione multipagina/ZIP; PNG incluso nei blocchi durante operazioni concorrenti.
-- Archivio, backup, modelli, loghi, firme, codici automatici, esportazioni e controlli originari conservati. Non è una riscrittura dello storage.
+## Collaudo svolto
 
-## Collaudo effettuato
-- Sintassi JavaScript, riferimenti HTML e conservazione degli ID originali.
-- 303 cornici × 2 orientamenti = 606 renderizzazioni a 2 pixel/mm in Chromium: 606 impronte grafiche distinte, tutte non vuote, nessun pixel della cornice rilevato oltre la fascia esterna di 9 mm (escluso il bordo di antialiasing di 1 px).
-- Apertura della modalità di personalizzazione, galleria, paginazione, scelta, navigazione, blocco cornice, cambio orientamento, sincronizzazione nominativo e codice con tutte le iniziali.
-- PDF 150 DPI verticale A4 con testo estraibile; PDF 600 DPI orizzontale A4 con grafica 7016 × 4961 px; PNG 150 DPI verticale 1240 × 1754 con metadati DPI; PDF multipagina di due corsisti; ZIP con due PDF individuali e controllo CRC riuscito. Nessuna eccezione JavaScript non gestita nei test interattivi.
-- Limiti: ambiente Chromium con navigazione normale, IndexedDB/localStorage e service worker bloccati; test eseguiti con asset iniettati e acquisizione dei Blob in memoria. La persistenza reale, il recupero dei backup, l'aggiornamento PWA, le firme e i loghi personali e il comportamento sul telefono reale non sono stati collaudati end-to-end. Verificare dopo la pubblicazione. Le funzioni di salvataggio/backup non sono state riscritte. Non è possibile garantire assenza assoluta di difetti.
+- Sintassi JS verificata (app, renderer, PDF, service worker); 463 ID univoci; riferimenti di versione coerenti.
+- Chromium: 160 renderizzazioni fotografiche distinte (80 × 2 orientamenti). Nessun pixel decorativo oltre le aree perimetrali e degli angoli controllate, con tolleranza di 1 pixel.
+- Viewport 390 × 844: 20 modelli fotografici per disciplina, galleria 12 + 8; 5 classici per disciplina; mantenimento dell'ID attivo al cambio di orientamento.
+- PDF A4 verticale (raster 2481 × 3508), PNG A4 orizzontale 3508 × 2481, entrambi a 300 DPI; nessun errore JS durante questi test. Registro non aggiornato nell'ambiente senza origine di pubblicazione. Tentativo via HTTP locale bloccato da ERR_BLOCKED_BY_ADMINISTRATOR.
+- Persistenza reale, ripristino dei progetti, service worker, offline, smartphone Android e stampa fisica non verificati. Non è una certificazione di tutti i flussi.

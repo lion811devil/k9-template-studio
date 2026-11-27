@@ -1,6 +1,6 @@
 // Cache privata per questa applicazione e per il suo percorso di pubblicazione.
-const VERSION = "5.0.0-essential";
-const FRAME_VERSION = "5.0.0-vector";
+const VERSION = "5.3.0-compact";
+const FRAME_VERSION = "5.3.0-compact";
 const SCOPE = self.registration.scope;
 const PREFIX = `k9-template-studio|${SCOPE}|`;
 const CACHE = `${PREFIX}${VERSION}`;
@@ -25,7 +25,7 @@ self.addEventListener("install", event=>event.waitUntil((async()=>{
       if(!content.includes(VERSION))throw new Error(`Risorsa non aggiornata: ${file}`);
     }
     const frames=await (await cache.match(urlFor(`./js/premium-frames.js?v=${FRAME_VERSION}`))).text();
-    if(!frames.includes(`K9_FRAME_VERSION = "${FRAME_VERSION}"`) || (frames.match(/"id":/g)||[]).length!==303)throw new Error("Archivio cornici incompleto");
+    if(!frames.includes(`K9_FRAME_VERSION = "${FRAME_VERSION}"`) || (frames.match(/"id":/g)||[]).length!==463)throw new Error("Archivio cornici incompleto");
     const photos=await (await cache.match(urlFor("./js/realistic-backgrounds.js?v=4.9.4"))).text();
     if(!photos.includes(`K9_REALISTIC_VERSION = "4.9.4";`) || (photos.match(/data:image\/jpeg;base64,/g)||[]).length!==120) throw new Error("Archivio fondali incompleto");
   } catch(error) {await caches.delete(CACHE);throw error;}
