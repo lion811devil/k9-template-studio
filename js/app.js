@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const STUDIO_VERSION = "4.9.20-precision-performance";
-  const FRAME_LIBRARY_VERSION = "4.9.17-a4-personal"; // asset invariati, versione indipendente
+  const STUDIO_VERSION = "5.0.0-essential";
+  const FRAME_LIBRARY_VERSION = "5.0.0-vector"; // catalogo vettoriale nativo
   const $ = id => document.getElementById(id);
   if ($("studioVersion")) $("studioVersion").textContent = ` · v${STUDIO_VERSION}`;
   const canvas = $("certificateCanvas");
@@ -416,7 +416,7 @@
   const newToken = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}_${Math.random().toString(36).slice(2)}`;
   const projectConflict = () => new Error("Progetto modificato in un'altra scheda: esporta un backup del lavoro e ricarica l'app prima di salvare.");
   function setEditorBusy(busy) {
-    for(const el of document.querySelectorAll(".controls,.pdf-button,#togglePreviewGrid")) el.inert=busy;
+    for(const el of document.querySelectorAll(".controls,.pdf-button,#togglePreviewGrid,#downloadPng")) el.inert=busy;
     if(busy) document.body.setAttribute("aria-busy","true");
     else document.body.removeAttribute("aria-busy");
   }
@@ -446,13 +446,13 @@
     document.activeElement?.blur();
     document.body.setAttribute("aria-busy","true");
     document.body.classList.add("export-locked");
-    for(const el of document.querySelectorAll(".controls,.preview-toolbar,.header-actions,.pdf-button,#togglePreviewGrid"))el.inert=true;
+    for(const el of document.querySelectorAll(".controls,.preview-toolbar,.header-actions,.pdf-button,#togglePreviewGrid,#downloadPng"))el.inert=true;
     return true;
   }
   function endExport() {
     state.exporting=false;exportLock=false;updateUndoButtons();
     document.body.removeAttribute("aria-busy");document.body.classList.remove("export-locked");
-    for(const el of document.querySelectorAll(".controls,.preview-toolbar,.header-actions,.pdf-button,#togglePreviewGrid"))el.inert=false;
+    for(const el of document.querySelectorAll(".controls,.preview-toolbar,.header-actions,.pdf-button,#togglePreviewGrid,#downloadPng"))el.inert=false;
     syncPrecisionControls();
   }
   for(const event of ["click","input","change","keydown","pointerdown","drop","paste","beforeinput"]){
@@ -639,6 +639,7 @@
     }
     $("personalFrameFile").disabled=locked;
     $("loadPersonalFrame").disabled=locked;
+    $("openFrameGallery").disabled=locked;
 
     $("personalFrameInfo").textContent=state.personalFrameImage ? `${state.personalFrameName} · ${state.personalFrameImage.naturalWidth} × ${state.personalFrameImage.naturalHeight} px` : "Nessuna cornice personale caricata";
     updateFrameNavigatorUI();
@@ -939,7 +940,7 @@
     if(f.themeBackgroundId!=="none"&&!themePalettes[f.themeBackgroundId]){
       f.themeBackgroundId=specialK9Ids.has(f.ornamentStyle)?f.ornamentStyle:themePalettes[themeId]?themeId:"none";
     }
-    // Le cornici storiche non esistono più: nessuna cornice automatica.
+    // Gli ID esistenti restano validi, anche dopo il rinnovo grafico.
     if(!frameKeys.has(f.frameStyle))f.frameStyle="none";
     f.frameOpacity=normalizeThemeOpacity(f.frameOpacity);
     return f;
@@ -1664,7 +1665,7 @@
     for (const [nameId, side] of [["leftSignatureName", "sinistro"], ["signatureName", "destro"]]) {
       const name = $(nameId).value.trim();
       // Il nome del firmatario è stampato anche con firma impostata su "nessuna".
-      if (/^nome\s+cognome$/i.test(name)) issues.push(`Sostituisci «Nome Cognome» nel firmatario ${side} (Modalità completa → Testi e firme)`);
+      if (/^nome\s+cognome$/i.test(name)) issues.push(`Sostituisci «Nome Cognome» nel firmatario ${side} (Personalizza → Testi e firme)`);
     }
     if ($("thirdSignatureMode").value !== "off" && !$("thirdSignatureName").value.trim()) issues.push("Inserisci il nome del terzo firmatario oppure disattiva la terza firma");
     if ($("autoCertificateCode").checked) {
@@ -2080,6 +2081,7 @@
     const oldCode = $("certificateCode").value;
     const automatic = $("autoCertificateCode").checked;
     if (!beginExport()) return;
+    invalidateReadyBatch(); // Non mostrare il file precedente durante una nuova elaborazione.
     const pages = [];
     let uniqueRasterBytes=0;const seenRasters=new Set();
     try {
@@ -3177,6 +3179,26 @@
     if(state.themeBackgroundLocked)return;
     $("themeBackgroundId").value="none";syncDesignUI();saveSettings();render();
   });
+  // Galleria nativa paginata: massimo 12 miniature, nessuna immagine da decodificare.
+  let frameGalleryIndex=0;
+  function renderFrameGallery(){
+    const items=filteredFrameEntries(),size=12,pages=Math.max(1,Math.ceil(items.length/size));
+    frameGalleryIndex=Math.max(0,Math.min(pages-1,frameGalleryIndex));
+    const grid=$("frameGalleryGrid");grid.replaceChildren();
+    const portrait=currentOrientation()==="portrait";
+    for(const item of items.slice(frameGalleryIndex*size,(frameGalleryIndex+1)*size)){
+      const button=document.createElement("button"),c=document.createElement("canvas"),label=document.createElement("span");
+      button.type="button";button.className="frame-gallery-item";button.setAttribute("aria-pressed",String($("frameStyle").value===item.id));
+      c.width=portrait?210:297;c.height=portrait?297:210;const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);window.K9PremiumFrames.draw(cx,c.width,c.height,item.id);
+      label.textContent=item.label;button.append(c,label);button.addEventListener("click",()=>{if(state.frameLocked)return;selectFrameValue(item.id);syncDesignUI();saveSettings();render();$("frameGalleryDialog").close();setStatus(`Cornice «${item.label}» caricata`);});grid.append(button);
+    }
+    $("frameGalleryPage").textContent=`${$("frameDiscipline").value} · ${items.length} cornici · pagina ${frameGalleryIndex+1}/${pages}`;
+    $("galleryPrev").disabled=frameGalleryIndex===0;$("galleryNext").disabled=frameGalleryIndex>=pages-1;
+  }
+  $("openFrameGallery").addEventListener("click",()=>{if(state.frameLocked)return;frameGalleryIndex=Math.max(0,Math.floor(filteredFrameEntries().findIndex(x=>x.id===$("frameStyle").value)/12));renderFrameGallery();$("frameGalleryDialog").showModal();});
+  $("closeFrameGallery").addEventListener("click",()=>$("frameGalleryDialog").close());
+  $("galleryPrev").addEventListener("click",()=>{frameGalleryIndex--;renderFrameGallery();});
+  $("galleryNext").addEventListener("click",()=>{frameGalleryIndex++;renderFrameGallery();});
   $("removeFrame").addEventListener("click",()=>{
     if(state.frameLocked)return;
     if($("frameStyle").value===PERSONAL_FRAME){state.personalFrameImage=null;state.personalFrameBlob=null;state.personalFrameName="";$("personalFrameFile").value="";populateFrameOptions();}
@@ -3223,7 +3245,8 @@
     const panels = document.querySelectorAll(".controls > details.panel");
     const panel = panels[Number(btn.dataset.panelIndex)];
     if (!panel) return;
-    panel.open = true;
+    setEditorMode("full");
+    for(const other of panels)other.open=other===panel;
     scrollEditorTo(panel);
   }));
 
@@ -3357,8 +3380,14 @@
     $("modeQuick").setAttribute("aria-pressed", String(quickMode === "quick"));
     $("modeFull").setAttribute("aria-pressed", String(quickMode === "full"));
     if (persist) try {localStorage.setItem("k9-certificati-editor-mode", quickMode);} catch {}
-    if (quickMode === "quick") { syncQuickFromEditor(); refreshQuickTemplateInfo(); }
+    syncQuickFromEditor(); refreshQuickTemplateInfo();
+    if (quickMode === "quick") document.querySelector(".controls").scrollTop=0;
   }
+  $("precisionToggle").addEventListener("change",()=>document.body.classList.toggle("show-precision",$("precisionToggle").checked));
+  document.querySelectorAll("[data-open-panel]").forEach(btn=>btn.addEventListener("click",()=>{
+    setEditorMode("full");const panels=[...document.querySelectorAll(".controls > details.panel")];const target=panels[Number(btn.dataset.openPanel)];
+    if(target){panels.forEach(p=>p.open=p===target);scrollEditorTo(target);}
+  }));
   $("modeQuick").addEventListener("click", () => setEditorMode("quick"));
   $("modeFull").addEventListener("click", () => setEditorMode("full"));
   $("quickCustomize").addEventListener("click", () => {
